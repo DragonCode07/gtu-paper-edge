@@ -14,8 +14,11 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes("node_modules/svelte/src/internal/client/dom/")) {
+            return "vendor-svelte-dom";
+          }
           if (id.includes("node_modules/svelte")) {
-            return "vendor-svelte";
+            return "vendor-svelte-core";
           }
           if (id.includes("TimetablePage.svelte")) {
             return "page-timetable";
