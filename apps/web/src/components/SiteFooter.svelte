@@ -1,8 +1,6 @@
 <script lang="ts">
   import { router } from "../lib/router.svelte";
 
-  let { onOpenPool }: { onOpenPool: () => void } = $props();
-
   function go(path: string, e: MouseEvent) {
     e.preventDefault();
     router.navigate(path);
@@ -15,12 +13,12 @@
       Independent tool for Gujarat Technological University students. Files stream directly from official GTU sources.
     </p>
     <div class="flex items-center gap-4">
-      <a href="/" onclick={(e) => go("/", e)} class="hover:text-[var(--text-primary)]">Papers</a>
-      <a href="/timetable" onclick={(e) => go("/timetable", e)} class="hover:text-[var(--text-primary)]">Timetable</a>
-      <a href="/how-to-use" onclick={(e) => go("/how-to-use", e)} class="hover:text-[var(--text-primary)]">How to Use</a>
-      <button type="button" onclick={onOpenPool} class="hover:text-[var(--text-primary)] cursor-pointer">
-        API Pool
-      </button>
+      <a href="/" onclick={(e) => go("/", e)} class="hover:text-[var(--text-primary)] transition-colors">
+        Papers &amp; Syllabus
+      </a>
+      <a href="/timetable" onclick={(e) => go("/timetable", e)} class="hover:text-[var(--text-primary)] transition-colors">
+        Exam Timetable
+      </a>
     </div>
   </div>
 </footer>

@@ -6,6 +6,8 @@ export interface TimetableExportRow {
   subject: string;
 }
 
+export type TimetableFontSize = "compact" | "standard" | "large";
+
 export interface TimetableExportDoc {
   college: string;
   subtitle: string;
@@ -14,8 +16,18 @@ export interface TimetableExportDoc {
   branch: string;
   session: string;
   hod: string;
+  fontSize?: TimetableFontSize;
   rows: TimetableExportRow[];
 }
+
+const FONT_SCALES: Record<
+  TimetableFontSize,
+  { pdfTitle: number; pdfSub: number; pdfMeta: number; pdfBody: number; docxBodyHalfPt: number }
+> = {
+  compact: { pdfTitle: 18, pdfSub: 13.5, pdfMeta: 10, pdfBody: 9.5, docxBodyHalfPt: 20 },
+  standard: { pdfTitle: 21, pdfSub: 15.75, pdfMeta: 11.5, pdfBody: 11, docxBodyHalfPt: 24 },
+  large: { pdfTitle: 23, pdfSub: 17, pdfMeta: 12.5, pdfBody: 12, docxBodyHalfPt: 26 },
+};
 
 export async function buildTimetablePdfBytes(
   doc: TimetableExportDoc,
@@ -24,13 +36,14 @@ export async function buildTimetablePdfBytes(
     import(/* @vite-ignore */ "https://esm.sh/jspdf@4.2.1"),
     import(/* @vite-ignore */ "https://esm.sh/jspdf-autotable@5.0.9"),
   ]);
+  const scale = FONT_SCALES[doc.fontSize ?? "standard"];
   const pdf = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
   const pageWidth = pdf.internal.pageSize.getWidth();
 
   pdf.setFont("times", "bold");
-  pdf.setFontSize(21);
+  pdf.setFontSize(scale.pdfTitle);
   pdf.text(doc.college.toUpperCase(), pageWidth / 2, 19, { align: "center" });
-  pdf.setFontSize(15.75);
+  pdf.setFontSize(scale.pdfSub);
   pdf.text(doc.subtitle.toUpperCase(), pageWidth / 2, 29, { align: "center" });
   pdf.setLineWidth(0.6);
   pdf.line(16, 34, pageWidth - 16, 34);
@@ -57,7 +70,7 @@ export async function buildTimetablePdfBytes(
   const infoLineHeight = 5;
   let infoY = 39;
   pdf.setFont("times", "normal");
-  pdf.setFontSize(11.5);
+  pdf.setFontSize(scale.pdfMeta);
   pdf.setTextColor(0, 0, 0);
   pdf.setDrawColor(0, 0, 0);
   pdf.setLineWidth(0.35);
@@ -94,7 +107,7 @@ export async function buildTimetablePdfBytes(
     theme: "grid",
     styles: {
       font: "times",
-      fontSize: 11,
+      fontSize: scale.pdfBody,
       textColor: [0, 0, 0],
       lineColor: [0, 0, 0],
       lineWidth: 0.35,
@@ -132,7 +145,7 @@ export async function buildTimetablePdfBytes(
     pdf.setLineWidth(0.5);
     pdf.line(signatureLeft, signatureLineY, signatureRight, signatureLineY);
     pdf.setFont("times", "bold");
-    pdf.setFontSize(12);
+    pdf.setFontSize(scale.pdfMeta + 0.5);
     pdf.text(
       doc.hod.trim(),
       (signatureLeft + signatureRight) / 2,
@@ -163,6 +176,7 @@ export async function buildTimetableDocxBytes(
     WidthType,
   } = await import(/* @vite-ignore */ "https://esm.sh/docx@8.5.0");
 
+  const scale = FONT_SCALES[doc.fontSize ?? "standard"];
   const borderSolid = {
     top: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
     bottom: { style: BorderStyle.SINGLE, size: 6, color: "000000" },
@@ -191,7 +205,7 @@ export async function buildTimetableDocxBytes(
               text: String(text ?? ""),
               bold,
               font: "Times New Roman",
-              size: 24,
+              size: scale.docxBodyHalfPt,
             }),
           ],
         }),
@@ -242,7 +256,7 @@ export async function buildTimetableDocxBytes(
                 text: doc.college.toUpperCase(),
                 bold: true,
                 font: "Times New Roman",
-                size: 42,
+                size: Math.round(scale.pdfTitle * 2),
               }),
             ],
           }),
@@ -262,7 +276,7 @@ export async function buildTimetableDocxBytes(
                 text: doc.subtitle.toUpperCase(),
                 bold: true,
                 font: "Times New Roman",
-                size: 32,
+                size: Math.round(scale.pdfSub * 2),
               }),
             ],
           }),
@@ -314,7 +328,7 @@ export async function buildTimetableDocxBytes(
                       space: 1,
                     },
                   },
-                  children: [new TextRun({ text: " ", size: 24 })],
+                  children: [new TextRun({ text: " ", size: scale.docxBodyHalfPt })],
                 }),
                 new Paragraph({
                   alignment: center,
@@ -325,7 +339,7 @@ export async function buildTimetableDocxBytes(
                       text: doc.hod.trim(),
                       bold: true,
                       font: "Times New Roman",
-                      size: 24,
+                      size: scale.docxBodyHalfPt,
                     }),
                   ],
                 }),
