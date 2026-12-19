@@ -1,0 +1,19 @@
+{
+  "name": "gtu-paper-edge",
+  "version": "2.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "bun --filter @gtu-paper/api dev",
+    "dev:web": "bun --filter @gtu-paper/web dev",
+    "build": "bun --filter @gtu-paper/api build && bun --filter @gtu-paper/web build",
+    "build:api": "bun --filter @gtu-paper/api build",
+    "build:web": "bun --filter @gtu-paper/web build",
+    "test": "bun --filter @gtu-paper/api test",
+    "typecheck": "bun --filter @gtu-paper/api typecheck && bun --filter @gtu-paper/web typecheck"
+  },
+  "packageManager": "bun@1.5.0",
+  "license": "MIT"
+}

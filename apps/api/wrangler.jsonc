@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gtu-paper-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-03-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "vars": {
+    "BACKEND_ID": "gtu-api-primary",
+    "ALLOWED_ORIGINS": "*"
+  },
+  "observability": {
+    "enabled": true
+  }
+}
