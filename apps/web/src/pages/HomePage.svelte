@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { fly } from "svelte/transition";
+  import { cubicOut } from "svelte/easing";
   import Icon from "../components/Icon.svelte";
   import { onMount } from "svelte";
   import DownloadResults from "../components/DownloadResults.svelte";
@@ -158,7 +160,11 @@
 <div class="space-y-8">
   <!-- Hero -->
   <section class="space-y-2.5 max-w-2xl">
-    <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight">
+    <div class="inline-flex items-center gap-2 text-xs font-mono-code font-semibold uppercase tracking-wider text-[#0b2d5b] dark:text-[#e0a63b]">
+      <span class="w-1.5 h-1.5 rounded-full bg-[#c88a1e]"></span>
+      GTU Question Bank &amp; Syllabus Archive
+    </div>
+    <h1 class="font-display font-bold text-3xl sm:text-4xl tracking-tight text-[var(--text-primary)]">
       GTU Question Papers &amp; Syllabus
     </h1>
     <p class="text-[var(--text-secondary)] text-base leading-relaxed">
@@ -174,23 +180,21 @@
         <label for="course-select" class="block text-xs font-semibold text-[var(--text-secondary)]">
           Course ({COURSES.length} GTU programs)
         </label>
-        <div class="flex gap-2">
-          <select
-            id="course-select"
-            bind:value={course}
-            class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-code font-semibold bg-[var(--bg-subtle)] ring-1 ring-slate-300/80 dark:ring-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
-          >
-            {#each filteredCourses as c}
-              <option value={c}>{c}</option>
-            {/each}
-          </select>
-        </div>
+        <select
+          id="course-select"
+          bind:value={course}
+          class="w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-code font-semibold bg-[var(--bg-subtle)] ring-1 ring-slate-300/80 dark:ring-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0b2d5b] dark:focus:ring-[#e0a63b] transition-shadow"
+        >
+          {#each filteredCourses as c}
+            <option value={c}>{c}</option>
+          {/each}
+        </select>
         <input
           type="text"
           bind:value={courseFilter}
           placeholder="Filter course code..."
           aria-label="Filter course list"
-          class="w-full px-3 py-1.5 rounded-lg text-xs bg-transparent ring-1 ring-slate-200/90 dark:ring-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-600"
+          class="w-full px-3 py-1.5 rounded-lg text-xs bg-transparent ring-1 ring-slate-200/90 dark:ring-slate-800 focus:outline-none focus:ring-2 focus:ring-[#0b2d5b] dark:focus:ring-[#e0a63b] transition-shadow"
         />
       </div>
 
@@ -214,22 +218,22 @@
             placeholder="3150713, 3150703, 3150711"
             autocomplete="off"
             spellcheck="false"
-            class="w-full px-4 py-2.5 pr-10 rounded-xl text-sm font-mono-code bg-[var(--bg-subtle)] ring-1 ring-slate-300/80 dark:ring-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            class="w-full px-4 py-2.5 pr-10 rounded-xl text-sm font-mono-code bg-[var(--bg-subtle)] ring-1 ring-slate-300/80 dark:ring-slate-700 focus:outline-none focus:ring-2 focus:ring-[#0b2d5b] dark:focus:ring-[#e0a63b] transition-shadow"
           />
           {#if subjectText}
             <button
               type="button"
               onclick={() => (subjectText = "")}
               aria-label="Clear subject codes"
-              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
             >
               <Icon name="x" class="w-4 h-4" />
             </button>
           {/if}
         </div>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div class="flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]">
             <span>Examples:</span>
             {#each [["BE", "3150713"], ["BE", "3140705"], ["DI", "4330702"]] as [exCourse, exSub]}
               <button
@@ -239,7 +243,7 @@
                   subjectText = exSub!;
                   runSearch(exCourse!, [exSub!]);
                 }}
-                class="font-mono-code px-2 py-0.5 rounded-md bg-[var(--bg-subtle)] hover:bg-blue-500/12 hover:text-blue-600 dark:hover:text-blue-300 transition-colors cursor-pointer"
+                class="btn-secondary !px-2.5 !py-1 !rounded-md font-mono-code text-xs"
               >
                 {exCourse}/{exSub}
               </button>
@@ -281,7 +285,7 @@
             <button
               type="button"
               onclick={() => applyRecent(item)}
-              class="font-mono-code text-xs px-2.5 py-1 rounded-lg bg-[var(--bg-subtle)] hover:bg-blue-500/12 hover:text-blue-600 dark:hover:text-blue-300 transition-colors cursor-pointer"
+              class="btn-secondary !px-2.5 !py-1 !rounded-lg font-mono-code text-xs"
             >
               {item.course}: {item.subjects.join(", ")}
             </button>
@@ -291,7 +295,7 @@
         <button
           type="button"
           onclick={handleClearRecent}
-          class="text-xs text-[var(--text-muted)] hover:text-rose-600 flex items-center gap-1 cursor-pointer"
+          class="text-xs text-[var(--text-muted)] hover:text-rose-600 flex items-center gap-1 transition-colors cursor-pointer"
         >
           <Icon name="trash" class="w-3.5 h-3.5" />
           Clear history
@@ -302,13 +306,15 @@
 
   <!-- Streaming Results -->
   {#if hasSearched}
-    <DownloadResults
-      {files}
-      {failed}
-      {pendingCount}
-      {processingTime}
-      {course}
-      onRetryFailed={(subs) => runSearch(course, subs)}
-    />
+    <div in:fly={{ y: 10, duration: 240, easing: cubicOut }}>
+      <DownloadResults
+        {files}
+        {failed}
+        {pendingCount}
+        {processingTime}
+        {course}
+        onRetryFailed={(subs) => runSearch(course, subs)}
+      />
+    </div>
   {/if}
 </div>

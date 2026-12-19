@@ -160,7 +160,7 @@
           class="btn-secondary px-3 py-1.5 text-xs"
         >
           {#if allSelected}
-            <Icon name="check-square" class="w-4 h-4 text-blue-600" />
+            <Icon name="check-square" class="w-4 h-4 text-[#0b2d5b] dark:text-[#e0a63b]" />
             Deselect all
           {:else}
             <Icon name="square" class="w-4 h-4" />
@@ -215,7 +215,7 @@
     </div>
 
     {#if bulkAction}
-      <div class="flex items-center gap-2 text-xs text-blue-600 dark:text-blue-400 font-medium">
+      <div class="flex items-center gap-2 text-xs text-[#0b2d5b] dark:text-[#e0a63b] font-medium">
         <Icon name="loader" class="w-3.5 h-3.5 animate-spin" />
         <span>{bulkAction}</span>
       </div>
@@ -231,7 +231,7 @@
 
   <!-- Failed subjects notice with targeted retry -->
   {#if failed.length > 0}
-    <div class="surface-card p-4 border-l-4 border-amber-500 flex flex-wrap items-center justify-between gap-3">
+    <div class="surface-card p-4 border-l-4 border-[#c88a1e] flex flex-wrap items-center justify-between gap-3">
       <div class="text-sm">
         <p class="font-semibold">No papers found for {failed.join(", ")}</p>
         <p class="text-xs text-[var(--text-secondary)] mt-0.5">
@@ -251,9 +251,9 @@
   <!-- Grouped Subject Cards -->
   {#each groupedBySubject as [subject, subjectFiles] (subject)}
     <div class="surface-card overflow-hidden">
-      <div class="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between">
+      <div class="px-5 py-3.5 border-b border-slate-200/80 dark:border-slate-800 flex items-center justify-between bg-[var(--bg-subtle)]/50">
         <div class="flex items-center gap-2.5">
-          <span class="font-mono-code font-semibold text-sm px-2.5 py-0.5 rounded-md bg-blue-500/12 text-blue-700 dark:text-blue-300">
+          <span class="font-mono-code font-semibold text-sm px-2.5 py-0.5 rounded-md bg-[#0b2d5b]/10 text-[#0b2d5b] dark:bg-[#e0a63b]/15 dark:text-[#f7d27a]">
             {subject}
           </span>
           <span class="text-xs text-[var(--text-muted)]">
@@ -267,13 +267,13 @@
           {@const key = fileKey(f)}
           {@const checked = selectedKeys.includes(key)}
           {@const isMerged = f.format.startsWith("MERGED_")}
-          <div class="px-4 sm:px-5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/60 transition-colors">
+          <div class="px-4 sm:px-5 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 hover:bg-[var(--bg-subtle)]/60 transition-colors duration-200">
             <label class="flex items-center gap-3 min-w-0 cursor-pointer flex-1">
               <input
                 type="checkbox"
                 checked={checked}
                 onchange={() => toggleOne(f)}
-                class="w-4 h-4 rounded accent-blue-600 cursor-pointer shrink-0"
+                class="w-4 h-4 rounded accent-[#0b2d5b] cursor-pointer shrink-0"
               />
               <div class="min-w-0">
                 <div class="flex items-center gap-2 flex-wrap">
@@ -284,7 +284,7 @@
                     class="text-[11px] font-medium px-2 py-0.5 rounded-md {f.format === 'SYLLABUS'
                       ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'
                       : isMerged
-                        ? 'bg-blue-500/12 text-blue-700 dark:text-blue-300'
+                        ? 'bg-[#c88a1e]/15 text-[#94620d] dark:text-[#f7d27a]'
                         : 'bg-slate-500/12 text-[var(--text-secondary)]'}"
                   >
                     {badgeLabel(f.format)}
