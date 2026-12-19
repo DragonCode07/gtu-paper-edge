@@ -2,9 +2,10 @@ import type { SubjectRecord } from "../types/timetable.types";
 import type {
   TimetableExportDoc,
   TimetableExportRow,
+  TimetableFontSize,
 } from "./timetable-export-core";
 
-export type { TimetableExportDoc, TimetableExportRow };
+export type { TimetableExportDoc, TimetableExportRow, TimetableFontSize };
 
 export function buildExportRows(
   records: SubjectRecord[],

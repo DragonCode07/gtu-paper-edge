@@ -11,5 +11,20 @@ export default defineConfig({
     target: "es2022",
     sourcemap: false,
     outDir: "dist",
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes("node_modules/svelte")) {
+            return "vendor-svelte";
+          }
+          if (id.includes("TimetablePage.svelte")) {
+            return "page-timetable";
+          }
+          if (id.includes("HomePage.svelte") || id.includes("DownloadResults.svelte")) {
+            return "page-home";
+          }
+        },
+      },
+    },
   },
 });

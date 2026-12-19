@@ -1,9 +1,8 @@
-// Lightweight Svelte 5 Runes SPA router supporting /, /papers/:course/:subject, /timetable, /how-to-use
+// Reactive Svelte 5 Runes SPA router supporting /, /papers/:course/:subject, and /timetable
 
 export type RouteMatch =
   | { page: "home"; course?: string; subjects?: string[] }
   | { page: "timetable" }
-  | { page: "how-to-use" }
   | { page: "not-found" };
 
 function parseLocation(): RouteMatch {
@@ -24,7 +23,6 @@ function parseLocation(): RouteMatch {
   }
 
   if (path === "/timetable") return { page: "timetable" };
-  if (path === "/how-to-use") return { page: "how-to-use" };
 
   const paperMatch = /^\/papers\/([^/]+)\/([^/]+)$/i.exec(path);
   if (paperMatch) {
@@ -43,23 +41,36 @@ class RouterState {
   pathname = $state<string>(
     typeof window !== "undefined" ? window.location.pathname : "/",
   );
+  routeKey = $state<string>(
+    typeof window !== "undefined"
+      ? `${window.location.pathname}${window.location.search}`
+      : "/",
+  );
 
   constructor() {
     if (typeof window !== "undefined") {
       window.addEventListener("popstate", () => {
-        this.pathname = window.location.pathname;
-        this.current = parseLocation();
+        this.sync();
       });
     }
   }
 
-  navigate(to: string): void {
-    if (typeof window === "undefined") return;
-    if (window.location.pathname + window.location.search !== to) {
-      window.history.pushState({}, "", to);
-    }
+  private sync(): void {
     this.pathname = window.location.pathname;
     this.current = parseLocation();
+    this.routeKey = `${window.location.pathname}${window.location.search}`;
+  }
+
+  navigate(to: string): void {
+    if (typeof window === "undefined") return;
+    const targetUrl = new URL(to, window.location.origin);
+    const nextPathSearch = `${targetUrl.pathname}${targetUrl.search}`;
+    const currentPathSearch = `${window.location.pathname}${window.location.search}`;
+
+    if (currentPathSearch !== nextPathSearch) {
+      window.history.pushState({}, "", nextPathSearch);
+    }
+    this.sync();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 }
